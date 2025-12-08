@@ -131,9 +131,16 @@ CREATE TABLE `userprivileges` (
   `dateadded` datetime DEFAULT NULL,
   `addedby` int(11) DEFAULT NULL,
   PRIMARY KEY (`userprivilegeid`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 /*Data for the table `userprivileges` */
+
+insert  into `userprivileges`(`userprivilegeid`,`objectid`,`userid`,`active`,`dateadded`,`addedby`) values 
+(1,2,3,1,'2025-12-08 09:24:10',5),
+(2,1,3,1,'2025-12-08 09:24:10',5),
+(3,3,3,1,'2025-12-08 09:24:10',5),
+(4,4,3,1,'2025-12-08 09:24:10',5),
+(5,5,3,1,'2025-12-08 09:24:10',5);
 
 /*Table structure for table `users` */
 
@@ -153,13 +160,12 @@ CREATE TABLE `users` (
   `mobile` varchar(100) DEFAULT NULL,
   `emailaddress` varchar(100) DEFAULT NULL,
   PRIMARY KEY (`userid`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 /*Data for the table `users` */
 
 insert  into `users`(`userid`,`username`,`firstname`,`lastname`,`password`,`salt`,`systemadmin`,`status`,`dateadded`,`addedby`,`mobile`,`emailaddress`) values 
-(1,'testuser','Richard','','157b9787badb02582d2b78e4d5b1824e1df7fbe77ed69140f400900914fcffe6','qRywszsvMGvDlK9f}2?X',0,'active','2025-11-18 12:57:51',1,'',''),
-(2,'Admin','System','Admin','f67df10568f952f8776f01b061f321faad0fc4b1368eb46311650a9159ae52e3','K3]zR}G($h}b8)}G#5*e',0,'active','2025-11-18 13:50:55',1,'0727709772','akellorich@gmail.com');
+(3,'testuser','Test','User','cb0841a4fb177a781ad51cbf4e9fb95c6fbb9813abc519f5de8b1f5c936ab095','$nuWv#0m4VF[KHcp_28V',0,'active','2025-12-08 09:24:10',1,'0727709772','akellorich@gmail.com');
 
 /* Procedure structure for procedure `sp_checkcity` */
 
@@ -414,6 +420,19 @@ DELIMITER $$
 BEGIN
 		select * from `objects`
 		order by `objectname`;
+	END */$$
+DELIMITER ;
+
+/* Procedure structure for procedure `sp_getuserbyusername` */
+
+/*!50003 DROP PROCEDURE IF EXISTS  `sp_getuserbyusername` */;
+
+DELIMITER $$
+
+/*!50003 CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_getuserbyusername`($username varchar(50))
+BEGIN
+		select * from `users`
+		where `username`=$username;
 	END */$$
 DELIMITER ;
 

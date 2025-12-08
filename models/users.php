@@ -44,6 +44,25 @@
             $this->getData($sql);
             return ["status"=>"success","message"=>"user privilege added successfully"];
         }
+
+        function loginuser($username,$password){
+            $sql="CALL `sp_getuserbyusername`('{$username}')";
+            $userdetails= $this->getData($sql);
+            if($userdetails->rowCount()>0){
+                $userdetails=$userdetails->fetch();
+                // check their password
+                if($userdetails['password']==hash('SHA256',$password.$userdetails['salt'])){
+                    $_SESSION['userid']=$userdetails['userid'];
+                    $_SESSION['username']=$userdetails['firstname']." ".$userdetails['lastname'];
+                    return ["status"=>"success","message"=>"login successful","userid"=>$userdetails['userid']];
+                }else{
+                    return ["status"=>"invalid","message"=>"invalid username or password"];
+                }
+            }else{
+                return ["status"=>"invalid","message"=>"invalid username or password"];
+            }
+            
+        }
     }
 
 

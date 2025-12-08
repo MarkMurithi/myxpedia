@@ -18,7 +18,6 @@ $(document).ready(function(){
     // get existing objects
     getobjectsastable()
 
-
     function getobjectsastable(){
         $.getJSON(
             "controllers/useroperations.php",

@@ -46,4 +46,11 @@
         echo $user->getobjects();
     }
 
+    if(isset($_POST['loginuser'])){
+        $username=$_POST['username'];
+        $password=$_POST['password'];
+        $response=$user->loginuser($username,$password);
+        echo json_encode($response);
+    }
+
 ?>
