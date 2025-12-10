@@ -12,7 +12,7 @@
             if($this->checkcounty($countryid,$countryname)){
                 return ["status"=>"exists","message"=>"country name alraedy exists"];
             }else{
-                $sql="CALL `sp_savecountry`({$countryid},'{$countryname}')";
+                $sql="CALL `sp_savecountry`({$countryid},'{$countryname}',{$this->userid})";
                 $this->getData($sql);
                 return ["status"=>"success","message"=>"country save successfully"];
             }

@@ -85,19 +85,23 @@ DROP TABLE IF EXISTS `countries`;
 CREATE TABLE `countries` (
   `countryid` int(11) NOT NULL AUTO_INCREMENT,
   `countryname` varchar(100) DEFAULT NULL,
+  `dateadded` datetime DEFAULT NULL,
+  `addedby` int(11) DEFAULT NULL,
   PRIMARY KEY (`countryid`)
-) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 /*Data for the table `countries` */
 
-insert  into `countries`(`countryid`,`countryname`) values 
-(1,'Kenya'),
-(2,'Uganda'),
-(3,'Tanzania'),
-(4,'Ethiopia'),
-(5,'Sudan'),
-(8,'Eritrea'),
-(9,'Burundi');
+insert  into `countries`(`countryid`,`countryname`,`dateadded`,`addedby`) values 
+(1,'Kenya','2025-12-10 12:25:32',3),
+(2,'Uganda','2025-12-10 12:25:32',3),
+(3,'Tanzania','2025-12-10 12:25:32',3),
+(4,'Ethiopia','2025-12-10 12:25:32',3),
+(5,'Sudan','2025-12-10 12:25:32',3),
+(8,'Eritrea','2025-12-10 12:25:32',3),
+(9,'Burundi','2025-12-10 12:25:32',3),
+(10,'South Africa','2025-12-10 12:51:02',3),
+(11,'Somalia','2025-12-10 12:59:54',3);
 
 /*Table structure for table `objects` */
 
@@ -392,7 +396,9 @@ DELIMITER $$
 
 /*!50003 CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_getcountries`()
 begin
-		select * from `countries`
+		select c.*, concat(firstname,' ',lastname) addedbyname 
+		from `countries` c
+		join `users` u on u.`userid`=c.`addedby`
 		order by `countryname`;
 	end */$$
 DELIMITER ;
@@ -538,12 +544,12 @@ DELIMITER ;
 
 DELIMITER $$
 
-/*!50003 CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_savecountry`($countryid int,$countryname varchar(50))
+/*!50003 CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_savecountry`($countryid int,$countryname varchar(50),$userid int)
 BEGIN
 		if $countryid=0 then 
 			if not exists(select * from `countries` where `countryname`=$countryname) then
-				insert into `countries`(`countryname`)
-				values($countryname);
+				insert into `countries`(`countryname`,`dateadded`,`addedby`)
+				values($countryname,now(),$userid);
 			end if;
 		else
 			update `countries`
