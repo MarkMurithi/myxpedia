@@ -53,4 +53,21 @@
         echo json_encode($response);
     }
 
+    if(isset($_POST['signupuser'])){
+        $userid=0;
+        $username=$_POST['username'];
+        $firstname=$_POST['firstname'];
+        $lastname=$_POST['lastname'];
+        $password=$_POST['password'];
+        $mobile=$_POST['mobile'];
+        $email=$_POST['emailaddress'];
+        // generate salt
+        $salt=generateRandomString(20);
+        // hash the password with salt
+        $userpassword=hash('SHA256',$password.$salt);
+        $systemadmin=0; // regular user, not admin
+        $response=$user->saveuser($userid,$username,$firstname,$lastname,$userpassword,$salt,$mobile,$email,$systemadmin);
+        echo json_encode($response);
+    }
+
 ?>

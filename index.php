@@ -28,6 +28,8 @@
                 </div>
 
                 <button id="loginuser" class="btn  btn-success">Login</button>
+                <hr>
+                <p class="text-center mb-0">Don't have an account? <a href="signup.html" class="text-primary">Sign Up</a></p>
             </div>
         </div>
     </div>

@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book a Flight - Xpedia</title>
+    <link rel="stylesheet" href="css/bootstrap.min.css">
+    <link rel="stylesheet" href="css/all.css">
+    <style>
+        .seat-map {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+        .seat {
+            padding: 10px;
+            text-align: center;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.2s;
+            background: #fff;
+        }
+        .seat:hover:not(.booked) {
+            border-color: #28a745;
+            background: #d4edda;
+        }
+        .seat.selected {
+            border-color: #28a745;
+            background: #28a745;
+            color: #fff;
+        }
+        .seat.booked {
+            background: #e9ecef;
+            color: #adb5bd;
+            cursor: not-allowed;
+            border-color: #dee2e6;
+        }
+        .seat.business {
+            border-color: #ffc107;
+        }
+        .seat.business.selected {
+            background: #ffc107;
+            color: #000;
+        }
+        .seat-label {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 2px;
+            margin-right: 5px;
+        }
+        .seat-label.available { background: #fff; border: 1px solid #28a745; }
+        .seat-label.selected-label { background: #28a745; }
+        .seat-label.booked-label { background: #e9ecef; border: 1px solid #dee2e6; }
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+        .step {
+            display: flex;
+            align-items: center;
+            margin: 0 10px;
+        }
+        .step-number {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: #e9ecef;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 8px;
+            font-size: 14px;
+        }
+        .step.active .step-number {
+            background: #28a745;
+            color: #fff;
+        }
+        .step.completed .step-number {
+            background: #007bff;
+            color: #fff;
+        }
+        .step-label {
+            font-size: 13px;
+            color: #6c757d;
+        }
+        .step.active .step-label {
+            color: #28a745;
+            font-weight: 600;
+        }
+        .step.completed .step-label {
+            color: #007bff;
+            font-weight: 600;
+        }
+        .flight-card {
+            border: 2px solid #dee2e6;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .flight-card:hover {
+            border-color: #28a745;
+            box-shadow: 0 2px 10px rgba(40,167,69,0.15);
+        }
+        .flight-card.selected {
+            border-color: #28a745;
+            background: #f0fdf4;
+        }
+        .payment-card {
+            border: 2px solid #dee2e6;
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+        .payment-card:hover {
+            border-color: #007bff;
+        }
+        .payment-card.selected {
+            border-color: #007bff;
+            background: #f0f8ff;
+        }
+        .payment-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+        .booking-step { display: none; }
+        .booking-step.active { display: block; }
+        @media (max-width: 768px) {
+            .seat-map { grid-template-columns: repeat(4, 1fr); }
+            .step-label { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-light">
+        <a class="navbar-brand" href="dashboard.php">
+            <i class="fas fa-plane-departure"></i> XPEDIA
+        </a>
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav">
+                <li class="nav-item active">
+                    <a class="nav-link" href="booking.html"><i class="fas fa-ticket-alt"></i> Book Flight</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="dashboard.php"><i class="fas fa-home"></i> Dashboard</a>
+                </li>
+            </ul>
+            <ul class="navbar-nav ml-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="#" id="mybookingslink"><i class="fas fa-history"></i> My Bookings</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="index.php"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container-fluid mt-3">
+        <!-- Step Indicator -->
+        <div class="step-indicator">
+            <div class="step active" id="step1indicator">
+                <div class="step-number">1</div>
+                <div class="step-label">Search Flights</div>
+            </div>
+            <div class="step" id="step2indicator">
+                <div class="step-number">2</div>
+                <div class="step-label">Select Flight</div>
+            </div>
+            <div class="step" id="step3indicator">
+                <div class="step-number">3</div>
+                <div class="step-label">Choose Seats</div>
+            </div>
+            <div class="step" id="step4indicator">
+                <div class="step-number">4</div>
+                <div class="step-label">Passenger Info</div>
+            </div>
+            <div class="step" id="step5indicator">
+                <div class="step-number">5</div>
+                <div class="step-label">Payment</div>
+            </div>
+            <div class="step" id="step6indicator">
+                <div class="step-number">6</div>
+                <div class="step-label">Confirmation</div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-3">
+                <!-- Search Panel - Always visible -->
+                <div class="card">
+                    <div class="card-header">
+                        <h6><i class="fas fa-search"></i> Search Flights</h6>
+                    </div>
+                    <div class="card-body">
+                        <div id="searchnotifications"></div>
+                        <div class="form-group">
+                            <label for="trip_type">Trip Type</label>
+                            <select id="trip_type" class="form-control form-control-sm">
+                                <option value="one-way">One Way</option>
+                                <option value="round-trip">Round Trip</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="origin">From (Airport)</label>
+                            <select id="origin" class="form-control form-control-sm">
+                                <option value="">Select origin</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="destination">To (Airport)</label>
+                            <select id="destination" class="form-control form-control-sm">
+                                <option value="">Select destination</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="departure_date">Departure Date</label>
+                            <input type="date" id="departure_date" class="form-control form-control-sm">
+                        </div>
+                        <div class="form-group" id="return_date_group" style="display:none;">
+                            <label for="return_date">Return Date</label>
+                            <input type="date" id="return_date" class="form-control form-control-sm">
+                        </div>
+                        <div class="form-group">
+                            <label for="passengers_count">Passengers</label>
+                            <select id="passengers_count" class="form-control form-control-sm">
+                                <option value="1">1 Passenger</option>
+                                <option value="2">2 Passengers</option>
+                                <option value="3">3 Passengers</option>
+                                <option value="4">4 Passengers</option>
+                                <option value="5">5 Passengers</option>
+                            </select>
+                        </div>
+                        <button id="searchflights" class="btn btn-success btn-sm btn-block">
+                            <i class="fas fa-search"></i> Search Flights
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Booking Summary -->
+                <div class="card mt-3" id="bookingsummarycard" style="display:none;">
+                    <div class="card-header">
+                        <h6><i class="fas fa-receipt"></i> Booking Summary</h6>
+                    </div>
+                    <div class="card-body" id="bookingsummary">
+                        <p class="mb-1"><strong>Flight:</strong> <span id="summary_flight">-</span></p>
+                        <p class="mb-1"><strong>Date:</strong> <span id="summary_date">-</span></p>
+                        <p class="mb-1"><strong>Time:</strong> <span id="summary_time">-</span></p>
+                        <p class="mb-1"><strong>Trip:</strong> <span id="summary_trip">-</span></p>
+                        <p class="mb-1"><strong>Seats:</strong> <span id="summary_seats">-</span></p>
+                        <p class="mb-1"><strong>Luggage:</strong> <span id="summary_luggage">-</span></p>
+                        <hr>
+                        <h5 class="text-success">Total: KES <span id="summary_total">0</span></h5>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-9">
+                <!-- STEP 1: Search Results -->
+                <div class="booking-step active" id="step1">
+                    <div class="card">
+                        <div class="card-header">
+                            <h6><i class="fas fa-plane"></i> Available Flights</h6>
+                        </div>
+                        <div class="card-body">
+                            <div id="flightsnotifications"></div>
+                            <div id="flightresults">
+                                <p class="text-muted text-center">Search for flights to see available options</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STEP 2: Select Flight (handled in step1 via selection) -->
+
+                <!-- STEP 3: Seat Selection -->
+                <div class="booking-step" id="step3">
+                    <div class="card">
+                        <div class="card-header">
+                            <h6><i class="fas fa-chair"></i> Select Your Seats</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row mb-3">
+                                <div class="col">
+                                    <span class="seat-label available"></span> Available
+                                    <span class="seat-label selected-label ml-3"></span> Selected
+                                    <span class="seat-label booked-label ml-3"></span> Booked
+                                    <span class="badge badge-warning ml-3">Business Class (Gold)</span>
+                                </div>
+                            </div>
+                            <div id="seatmap" class="seat-map"></div>
+                            <div id="seatnotifications" class="mt-3"></div>
+                            <div class="mt-3">
+                                <button id="confirmseats" class="btn btn-success btn-sm" disabled>
+                                    <i class="fas fa-check"></i> Confirm Seats
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STEP 4: Passenger Details -->
+                <div class="booking-step" id="step4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h6><i class="fas fa-users"></i> Passenger Details & Luggage</h6>
+                        </div>
+                        <div class="card-body" id="passengerforms"></div>
+                        <div class="card-footer">
+                            <button id="confirmpassengers" class="btn btn-success btn-sm">
+                                <i class="fas fa-arrow-right"></i> Proceed to Payment
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STEP 5: Payment -->
+                <div class="booking-step" id="step5">
+                    <div class="card">
+                        <div class="card-header">
+                            <h6><i class="fas fa-credit-card"></i> Payment Method</h6>
+                        </div>
+                        <div class="card-body">
+                            <div id="paymentnotifications"></div>
+                            <div class="row mb-4">
+                                <div class="col-md-6">
+                                    <div class="payment-card" id="mpesapayment" onclick="selectPayment('mpesa')">
+                                        <div class="payment-icon"><i class="fas fa-mobile-alt text-success"></i></div>
+                                        <h6>M-Pesa</h6>
+                                        <small class="text-muted">Pay via M-Pesa mobile money</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="payment-card" id="visapayment" onclick="selectPayment('visa')">
+                                        <div class="payment-icon"><i class="fab fa-cc-visa text-primary"></i></div>
+                                        <h6>Visa / Mastercard</h6>
+                                        <small class="text-muted">Pay via credit or debit card</small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- M-Pesa Form -->
+                            <div id="mpesaform" style="display:none;">
+                                <div class="form-group">
+                                    <label for="mpesa_phone">M-Pesa Phone Number</label>
+                                    <input type="text" id="mpesa_phone" class="form-control form-control-sm" placeholder="e.g. 0712345678">
+                                </div>
+                                <div class="form-group">
+                                    <label>Amount to Pay</label>
+                                    <p class="h5 text-success">KES <span id="mpesa_amount">0</span></p>
+                                </div>
+                                <button id="paywithmpesa" class="btn btn-success btn-sm">
+                                    <i class="fas fa-check"></i> Pay with M-Pesa
+                                </button>
+                            </div>
+
+                            <!-- Visa Form -->
+                            <div id="visaform" style="display:none;">
+                                <div class="form-group">
+                                    <label>Cardholder Name</label>
+                                    <input type="text" id="cardholder_name" class="form-control form-control-sm" placeholder="John Doe">
+                                </div>
+                                <div class="form-group">
+                                    <label>Card Number</label>
+                                    <input type="text" id="card_number" class="form-control form-control-sm" placeholder="4111 1111 1111 1111">
+                                </div>
+                                <div class="row">
+                                    <div class="col form-group">
+                                        <label>Expiry Date</label>
+                                        <input type="text" id="card_expiry" class="form-control form-control-sm" placeholder="MM/YY">
+                                    </div>
+                                    <div class="col form-group">
+                                        <label>CVV</label>
+                                        <input type="text" id="card_cvv" class="form-control form-control-sm" placeholder="123">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Amount to Pay</label>
+                                    <p class="h5 text-success">KES <span id="visa_amount">0</span></p>
+                                </div>
+                                <button id="paywithvisa" class="btn btn-primary btn-sm">
+                                    <i class="fas fa-check"></i> Pay with Card
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STEP 6: Confirmation -->
+                <div class="booking-step" id="step6">
+                    <div class="card text-center">
+                        <div class="card-body py-5">
+                            <i class="fas fa-check-circle text-success" style="font-size: 80px;"></i>
+                            <h3 class="mt-3 text-success">Booking Confirmed!</h3>
+                            <p class="h5">Your booking reference: <strong id="confirm_ref" class="text-primary"></strong></p>
+                            <div id="confirmdetails" class="mt-4 text-left" style="max-width: 500px; margin: 0 auto;"></div>
+                            <hr>
+                            <a href="dashboard.php" class="btn btn-success btn-sm"><i class="fas fa-home"></i> Go to Dashboard</a>
+                            <button id="bookanother" class="btn btn-outline-primary btn-sm"><i class="fas fa-plus"></i> Book Another Flight</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- My Bookings Modal -->
+    <div class="modal fade" id="mybookingsmodal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-history"></i> My Bookings</h5>
+                    <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+                </div>
+                <div class="modal-body" id="mybookingscontent">
+                    <p class="text-muted">Loading...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/jquery3.71.js"></script>
+    <script src="js/bootstrap.min.js"></script>
+    <script src="js/function.js"></script>
+    <script src="js/booking.js"></script>
+</body>
+</html>
+

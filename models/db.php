@@ -1,5 +1,7 @@
 <?php
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
     $sql="";
 
     class db {
@@ -10,6 +12,7 @@
         private $password;
         private $charset;
         public $userid;
+        private $pdo = null;
         // PDO - PHP Database Object 
 
         function __construct(){
@@ -18,6 +21,9 @@
 
         // connect to the database
         function connect(){
+            if ($this->pdo !== null) {
+                return $this->pdo;
+            }
             $this->servername="localhost";
             $this->databasename="expediaflightbooking";
             $this->username="root";
@@ -25,9 +31,9 @@
             $this->charset="utf8mb4";
             try{
                 $dsn="mysql:host=".$this->servername.";dbname=".$this->databasename.";charset=".$this->charset;
-                $pdo=new PDO($dsn,$this->username,$this->password);
-                $pdo->setAttribute(PDO::ATTR_ERRMODE,PDO::ERRMODE_EXCEPTION);
-                return $pdo;
+                $this->pdo=new PDO($dsn,$this->username,$this->password);
+                $this->pdo->setAttribute(PDO::ATTR_ERRMODE,PDO::ERRMODE_EXCEPTION);
+                return $this->pdo;
             }catch(PDOException $e){
                 echo "Connection failed ".$e->getMessage();
             }
