@@ -343,7 +343,7 @@
                         </div>
                         <p class="testimonial-text">"Amazing service! Booked my flight from Nairobi to Mombasa in under 2 minutes. The seat selection feature is fantastic!"</p>
                         <div class="testimonial-author">
-                            <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="Sarah" class="testimonial-avatar">
+                            <img src="https://images.unsplash.com/photo-1580618672591-eb180b1a973f?w=150&q=80" alt="Sarah" class="testimonial-avatar">
                             <div>
                                 <div class="testimonial-name">Sarah Wanjiku</div>
                                 <div class="testimonial-role">Frequent Traveler</div>
@@ -358,7 +358,7 @@
                         </div>
                         <p class="testimonial-text">"The M-Pesa payment option made it so convenient. No need for credit cards. Got my e-ticket instantly. Highly recommended!"</p>
                         <div class="testimonial-author">
-                            <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="James" class="testimonial-avatar">
+                            <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?w=150&q=80" alt="James" class="testimonial-avatar">
                             <div>
                                 <div class="testimonial-name">James Ochieng</div>
                                 <div class="testimonial-role">Business Traveler</div>
@@ -373,7 +373,7 @@
                         </div>
                         <p class="testimonial-text">"Travelled with my family to Kisumu. The booking process was smooth and the customer support team was very helpful."</p>
                         <div class="testimonial-author">
-                            <img src="https://randomuser.me/api/portraits/women/68.jpg" alt="Grace" class="testimonial-avatar">
+                            <img src="https://images.unsplash.com/photo-1596815064285-7ed0bc8eec6e?w=150&q=80" alt="Grace" class="testimonial-avatar">
                             <div>
                                 <div class="testimonial-name">Grace Muthoni</div>
                                 <div class="testimonial-role">Family Traveler</div>
