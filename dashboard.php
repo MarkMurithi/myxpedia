@@ -447,7 +447,7 @@
                 </div>
             </div>
             <div class="footer-bottom">
-                <p class="mb-0">&copy; 2025 Xpedia Flight Booking. All rights reserved.Dev Mark | <a href="#" style="color: rgba(255,255,255,0.4);">Privacy Policy</a> | <a href="#" style="color: rgba(255,255,255,0.4);">Terms of Service</a></p>
+                <p class="mb-0">&copy; 2025 Xpedia Flight Booking. All rights reserved.Dev Mark Murithi| <a href="#" style="color: rgba(255,255,255,0.4);">Privacy Policy</a> | <a href="#" style="color: rgba(255,255,255,0.4);">Terms of Service</a></p>
             </div>
         </div>
     </footer>
